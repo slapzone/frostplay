@@ -49,21 +49,30 @@
         <div class="art" aria-label="Stylised ice hockey rink illustration"><div class="rink"><span class="puck"></span></div><div class="artlabel">FROST PLAY ORIGINAL • 001</div></div>
         <div class="details"><div class="tag">🏒 Hockey • Arcade</div><h3>Ice Breaker</h3><p>Take to the ice in Frost Play's first mini-game. Move your player, line up a shot and send the puck into the net!</p><div class="meta"><span>1 PLAYER</span><span>KEYBOARD</span><span>ARCADE</span></div><div><button class="btn" id="playBtn">Play Ice Breaker →</button></div></div>
       </article>
+      <article class="gamecard" style="margin-top:18px">
+        <div class="art" style="background:radial-gradient(ellipse at 50% 50%,#31547d 0%,#142b4b 48%,#0b1b2c 80%)" aria-label="Hockey target practice illustration">
+          <div style="width:76%;height:62%;border:3px solid #d7f5ff;border-radius:48%;position:relative;display:grid;place-items:center">
+            <div style="width:110px;height:110px;border:4px solid #ff8292;border-radius:50%;display:grid;place-items:center;color:#ff8292;font-size:28px;font-weight:900">◎</div>
+          </div>
+          <div class="artlabel">FROST PLAY ORIGINAL • 002</div>
+        </div>
+        <div class="details"><div class="tag">🎯 Hockey • Skill challenge</div><h3>Target Practice</h3><p>Test your aim against a moving target. Take your time, line up the puck and try to hit ten shots!</p><div class="meta"><span>1 PLAYER</span><span>AIM & SHOOT</span><span>CHALLENGE</span></div><div><button class="btn" id="targetBtn">Play Target Practice →</button></div></div>
+      </article>
     </section>
     <section class="section wrap" id="about" style="padding-top:0"><div class="sectionhead"><div><div class="eyebrow">ABOUT US</div><h2>Made to play.</h2></div></div><p class="sub" style="margin:0;text-align:left">Frost Play is an independent gaming website. This is the beginning — the games, features and icy ideas will keep growing.</p></section>
   </main>
   <footer><div class="wrap foot"><span>❄ FROST PLAY</span><span>Made for fun. Stay frosty.</span><span>© <span id="year"></span> Frost Play</span></div></footer>
   <div class="modal" id="gameModal" role="dialog" aria-modal="true" aria-label="Ice Breaker hockey game">
-    <div class="gamebox"><div class="gamebar"><strong>🏒 ICE BREAKER</strong><button class="close" id="closeBtn">✕ Close</button></div>
+    <div class="gamebox"><div class="gamebar"><strong id="gameTitle">🏒 ICE BREAKER</strong><button class="close" id="closeBtn">✕ Close</button></div>
       <div class="scoreline"><span>YOU</span><b id="score">0 — 0</b><span>GOALIE</span></div>
       <div class="canvaswrap"><canvas id="rinkCanvas" width="860" height="440"></canvas></div>
-      <div class="instructions">Move: WASD or arrow keys · Shoot: SPACE · Score 5 goals to win. On a phone, drag your player and tap the rink to shoot.</div>
+      <div class="instructions">Move: WASD or arrow keys · Shoot: SPACE · Ice Breaker: score 5 goals. Target Practice: hit 10 moving targets. On a phone, drag your player and tap to shoot.</div>
     </div>
   </div>
 <script>
   document.getElementById('year').textContent=new Date().getFullYear();
   const modal=document.getElementById('gameModal'),canvas=document.getElementById('rinkCanvas'),ctx=canvas.getContext('2d');
-  const scoreEl=document.getElementById('score');let keys={},player={x:170,y:220,r:17},puck={x:205,y:220,vx:0,vy:0,r:8},goalie={x:760,y:220},you=0,them=0,playing=false,last=0,raf=0;
+  const scoreEl=document.getElementById('score');let keys={},player={x:170,y:220,r:17},puck={x:205,y:220,vx:0,vy:0,r:8},goalie={x:760,y:220},you=0,them=0,playing=false,last=0,raf=0,mode='ice';
   function reset(){player={x:170,y:220,r:17};puck={x:205,y:220,vx:0,vy:0,r:8};goalie.y=220}
   function draw(){
     const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
@@ -80,15 +89,17 @@
   function frame(t){if(!playing)return;const dt=Math.min((t-last)/16.67||1,2);last=t;
     let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);let len=Math.hypot(dx,dy)||1;player.x=Math.max(40,Math.min(700,player.x+dx/len*3.8*dt));player.y=Math.max(40,Math.min(400,player.y+dy/len*3.8*dt));
     let dist=Math.hypot(player.x-puck.x,player.y-puck.y);if(dist<player.r+puck.r+7){let a=Math.atan2(puck.y-player.y,puck.x-player.x);puck.vx+=Math.cos(a)*.42*dt;puck.vy+=Math.sin(a)*.42*dt;}
-    goalie.y+=(puck.y-goalie.y)*.035*dt;goalie.y=Math.max(150,Math.min(290,goalie.y));
+    if(mode==='target'){goalie.y=220+Math.sin(t*.0022)*105}else{goalie.y+=(puck.y-goalie.y)*.035*dt;goalie.y=Math.max(150,Math.min(290,goalie.y));}
     puck.x+=puck.vx*dt;puck.y+=puck.vy*dt;puck.vx*=Math.pow(.985,dt);puck.vy*=Math.pow(.985,dt);
     if(puck.y<28||puck.y>412)puck.vy*=-.8;if(puck.x<28){puck.x=28;puck.vx*=-.8}
-    if(puck.x>820){if(Math.abs(puck.y-220)<55){you++;scoreEl.textContent=you+' — '+them;reset();if(you>=5){alert('YOU WIN! 🏆');you=0;them=0;scoreEl.textContent='0 — 0'}}else{puck.x=820;puck.vx*=-.8}}
-    if(Math.hypot(puck.x-goalie.x,puck.y-goalie.y)<27&&puck.vx>0){puck.vx=-Math.abs(puck.vx)*.85;puck.vy+=(puck.y-goalie.y)*.05}
+    if(puck.x>820){if(mode==='target'){if(Math.abs(puck.y-goalie.y)<48){you++}else{them++}scoreEl.textContent=you+' — '+them;reset();if(you>=10){alert('TARGET MASTER! 🏆 You hit 10 targets!');you=0;them=0;scoreEl.textContent='0 — 0'}}else if(Math.abs(puck.y-220)<55){you++;scoreEl.textContent=you+' — '+them;reset();if(you>=5){alert('YOU WIN! 🏆');you=0;them=0;scoreEl.textContent='0 — 0'}}else{puck.x=820;puck.vx*=-.8}}
+    if(mode==='ice'&&Math.hypot(puck.x-goalie.x,puck.y-goalie.y)<27&&puck.vx>0){puck.vx=-Math.abs(puck.vx)*.85;puck.vy+=(puck.y-goalie.y)*.05}
     draw();raf=requestAnimationFrame(frame);
   }
   function shoot(){if(!playing)return;let a=Math.atan2(puck.y-player.y,puck.x-player.x);if(Math.hypot(puck.x-player.x,puck.y-player.y)>75)a=0;puck.vx=Math.cos(a)*10;puck.vy=Math.sin(a)*10}
-  document.getElementById('playBtn').onclick=()=>{modal.classList.add('open');playing=true;last=0;reset();draw();raf=requestAnimationFrame(frame)};
+  function startGame(nextMode){mode=nextMode;you=0;them=0;scoreEl.textContent='0 — 0';document.getElementById('gameTitle').textContent=mode==='target'?'🎯 TARGET PRACTICE':'🏒 ICE BREAKER';document.querySelector('.scoreline span:first-child').textContent='HITS';document.querySelector('.scoreline span:last-child').textContent=mode==='target'?'MISSES':'GOALIE';modal.classList.add('open');playing=true;last=0;reset();draw();raf=requestAnimationFrame(frame)}
+  document.getElementById('playBtn').onclick=()=>{document.querySelector('.scoreline span:first-child').textContent='YOU';document.querySelector('.scoreline span:last-child').textContent='GOALIE';startGame('ice')};
+  document.getElementById('targetBtn').onclick=()=>startGame('target');
   function close(){playing=false;cancelAnimationFrame(raf);modal.classList.remove('open')}
   document.getElementById('closeBtn').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});
   window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.code==='Space')shoot();if(e.key==='Escape')close()});
